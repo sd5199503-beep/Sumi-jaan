@@ -120,6 +120,7 @@
             width: 100%;
             height: 100%;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             opacity: 0;
@@ -128,9 +129,15 @@
             transition: opacity 1.5s ease-in;
         }
 
+        .flower-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
         #neonHibiscus {
             font-size: 8rem;
-            cursor: pointer;
             color: #ff3366;
             text-shadow:
                 0 0 10px #ff3366,
@@ -142,9 +149,29 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        #neonHibiscus:hover {
+        .flower-container:hover #neonHibiscus {
             filter: brightness(1.3);
             transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Tap Flower Text Styling */
+        .tap-text {
+            margin-top: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.4rem;
+            color: #00f7ff;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 
+                0 0 5px #00f7ff,
+                0 0 10px #00f7ff,
+                0 0 20px #00f7ff;
+            animation: textPulse 1.5s infinite alternate;
+        }
+
+        @keyframes textPulse {
+            0% { opacity: 0.6; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.05); }
         }
 
         @keyframes hibiscusFloat {
@@ -211,7 +238,10 @@
     </div>
 
     <div id="flowerScreen">
-        <div id="neonHibiscus" onclick="triggerBoom()">🌺</div>
+        <div class="flower-container" onclick="triggerBoom()">
+            <div id="neonHibiscus">🌺</div>
+            <div class="tap-text">Tap Flower 🌺</div>
+        </div>
     </div>
 
     <div id="boomScreen">
@@ -308,7 +338,13 @@
             }, 1500);
         }
 
+        // Click karne par Vibrate aur Blast hone ka function
         function triggerBoom() {
+            // Mobile Vibration Feature (200 milliseconds tak heavy burst vibration)
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100]); 
+            }
+
             document.getElementById('flowerScreen').classList.add('fade-out');
             createBlast(width / 2, height / 2);
             setTimeout(() => {
@@ -319,13 +355,13 @@
 
         function createBlast(startX, startY) {
             hearts = [];
-            const particleCount = 120;
+            const particleCount = 150; // Pehle se thoda aur realistic blast karne ke liye particles badha diye hain
             const colors = ['#ff00de', '#ff3366', '#ff0000', '#00f7ff'];
 
             for (let i = 0; i < particleCount; i++) {
                 const color = colors[Math.floor(Math.random() * colors.length)];
-                const speed = 8 + Math.random() * 20;
-                const size = 12 + Math.random() * 15;
+                const speed = 8 + Math.random() * 22;
+                const size = 12 + Math.random() * 16;
                 hearts.push(new Heart(startX, startY, color, speed, size));
             }
 
