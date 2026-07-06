@@ -154,7 +154,6 @@
             transform: scale(1.1) rotate(5deg);
         }
 
-        /* Tap Flower Text Styling */
         .tap-text {
             margin-top: 15px;
             font-family: 'Poppins', sans-serif;
@@ -215,12 +214,24 @@
             opacity: 0;
             transform: scale(0.5);
             padding: 0 15px;
+            z-index: 12;
         }
 
         @keyframes textReveal {
             0% { opacity: 0; transform: scale(0.5) rotate(-5deg); }
             70% { opacity: 1; transform: scale(1.05) rotate(2deg); }
             100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* Screen Shake Effect for Haptic Feel */
+        .shake-screen {
+            animation: screenShake 0.4s ease-in-out;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px) translateY(-4px); }
+            40%, 80% { transform: translateX(8px) translateY(4px); }
         }
 
         .fade-out { opacity: 0 !important; pointer-events: none; }
@@ -252,22 +263,34 @@
         const canvas = document.getElementById('uiCanvas');
         const ctx = canvas.getContext('2d');
         let width, height;
-        let hearts = [];
+        let elements = []; // Dynamic particles & flowers array
         let animationFrameId;
+        let currentScreen = 1;
 
-        class Heart {
-            constructor(x, y, color, speed, size) {
+        // Flowers Emojis
+        const flowerTypes = ['🌻', '🌹']; 
+
+        class Particle {
+            constructor(x, y, type, color = '#fff', speed = 0, size = 15) {
                 this.x = x;
                 this.y = y;
+                this.type = type; // 'heart' or 'flower'
                 this.color = color;
-                this.baseColor = color;
-                this.speed = speed;
                 this.size = size;
                 this.angle = Math.random() * Math.PI * 2;
-                this.spin = (Math.random() - 0.5) * 0.1;
-                this.decay = 0.96 + Math.random() * 0.03;
+                this.spin = (Math.random() - 0.5) * 0.05;
                 this.alpha = 1;
-                this.blur = 15 + Math.random() * 10;
+                
+                if (this.type === 'heart') {
+                    this.speed = speed;
+                    this.decay = 0.95 + Math.random() * 0.03;
+                } else if (this.type === 'flower') {
+                    // Rain physics
+                    this.emoji = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+                    this.speedY = 2 + Math.random() * 4;
+                    this.speedX = (Math.random() - 0.5) * 2;
+                    this.angle = Math.random() * Math.PI;
+                }
             }
 
             draw() {
@@ -276,31 +299,52 @@
                 ctx.translate(this.x, this.y);
                 ctx.rotate(this.angle);
 
-                ctx.shadowColor = this.baseColor;
-                ctx.shadowBlur = this.blur * this.alpha;
-                ctx.shadowOffsetX = 0;
-                ctx.shadowOffsetY = 0;
-
-                ctx.fillStyle = '#fff';
-                ctx.beginPath();
-                const s = this.size * this.alpha;
-                ctx.moveTo(0, 0);
-                ctx.bezierCurveTo(-s / 2, -s / 2, -s, 0, 0, s);
-                ctx.bezierCurveTo(s, 0, s / 2, -s / 2, 0, 0);
-                ctx.fill();
-
-                ctx.shadowBlur = this.blur * 2 * this.alpha;
-                ctx.fillStyle = this.color;
-                ctx.fill();
+                if (this.type === 'heart') {
+                    ctx.shadowColor = this.color;
+                    ctx.shadowBlur = 15 * this.alpha;
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    const s = this.size * this.alpha;
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-s / 2, -s / 2, -s, 0, 0, s);
+                    ctx.bezierCurveTo(s, 0, s / 2, -s / 2, 0, 0);
+                    ctx.fill();
+                    
+                    ctx.shadowBlur = 30 * this.alpha;
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                } else if (this.type === 'flower') {
+                    // Draw Sunflower or Rose
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    // Subtle neon glow for falling flowers
+                    ctx.shadowColor = this.emoji === '🌹' ? '#ff0044' : '#ffcc00';
+                    ctx.shadowBlur = 10;
+                    ctx.fillText(this.emoji, 0, 0);
+                }
 
                 ctx.restore();
             }
 
             update() {
-                this.x += Math.cos(this.angle) * this.speed * this.alpha;
-                this.y += Math.sin(this.angle) * this.speed * this.alpha + 0.5;
-                this.angle += this.spin * this.alpha;
-                this.alpha *= this.decay;
+                if (this.type === 'heart') {
+                    this.x += Math.cos(this.angle) * this.speed * this.alpha;
+                    this.y += Math.sin(this.angle) * this.speed * this.alpha + 0.5;
+                    this.angle += this.spin * this.alpha;
+                    this.alpha *= this.decay;
+                } else if (this.type === 'flower') {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    this.angle += this.spin;
+                    
+                    // Reset to top if it goes off-screen (Continuous Rain)
+                    if (this.y > height + 20) {
+                        this.y = -20;
+                        this.x = Math.random() * width;
+                        this.speedY = 2 + Math.random() * 4;
+                    }
+                }
             }
         }
 
@@ -335,51 +379,68 @@
             setTimeout(() => {
                 document.getElementById('passwordScreen').style.display = 'none';
                 document.getElementById('flowerScreen').classList.add('fade-in');
+                currentScreen = 2;
             }, 1500);
         }
 
-        // Click karne par Vibrate aur Blast hone ka function
         function triggerBoom() {
-            // Mobile Vibration Feature (200 milliseconds tak heavy burst vibration)
-            if (navigator.vibrate) {
-                navigator.vibrate([100, 50, 100]); 
-            }
-
+            // Screen shockwave feel
+            document.body.classList.add('shake-screen');
             document.getElementById('flowerScreen').classList.add('fade-out');
+            
+            // Blast Heart Particles
             createBlast(width / 2, height / 2);
+
+            // Start Sunflower & Rose Rain
+            startFlowerRain();
+
             setTimeout(() => {
                 document.getElementById('flowerScreen').style.display = 'none';
                 document.getElementById('boomScreen').classList.add('fade-in');
+                currentScreen = 3;
             }, 300);
         }
 
         function createBlast(startX, startY) {
-            hearts = [];
-            const particleCount = 150; // Pehle se thoda aur realistic blast karne ke liye particles badha diye hain
+            const particleCount = 130;
             const colors = ['#ff00de', '#ff3366', '#ff0000', '#00f7ff'];
 
             for (let i = 0; i < particleCount; i++) {
                 const color = colors[Math.floor(Math.random() * colors.length)];
-                const speed = 8 + Math.random() * 22;
-                const size = 12 + Math.random() * 16;
-                hearts.push(new Heart(startX, startY, color, speed, size));
+                const speed = 7 + Math.random() * 20;
+                const size = 12 + Math.random() * 15;
+                elements.push(new Particle(startX, startY, 'heart', color, speed, size));
             }
 
             if (!animationFrameId) { animate(); }
+        }
+
+        function startFlowerRain() {
+            const flowerCount = 60; // Total numbers of falling roses and sunflowers
+            for (let i = 0; i < flowerCount; i++) {
+                const x = Math.random() * width;
+                const y = Math.random() * -height; // Start above screen
+                const size = 25 + Math.random() * 20; // Beautiful prominent size
+                elements.push(new Particle(x, y, 'flower', '#fff', 0, size));
+            }
         }
 
         function animate() {
             ctx.fillStyle = 'rgba(5, 1, 10, 0.3)';
             ctx.fillRect(0, 0, width, height);
 
-            for (let i = hearts.length - 1; i >= 0; i--) {
-                hearts[i].update();
-                hearts[i].draw();
+            for (let i = elements.length - 1; i >= 0; i--) {
+                elements[i].update();
+                elements[i].draw();
 
-                if (hearts[i].alpha < 0.01) { hearts.splice(i, 1); }
+                // Remove only heart particles when they fade out
+                if (elements[i].type === 'heart' && elements[i].alpha < 0.01) {
+                    elements.splice(i, 1);
+                }
             }
 
-            if (hearts.length > 0) {
+            // Keep loop running indefinitely for the flower rain on screen 3
+            if (elements.length > 0 || currentScreen === 3) {
                 animationFrameId = requestAnimationFrame(animate);
             } else {
                 animationFrameId = null;
