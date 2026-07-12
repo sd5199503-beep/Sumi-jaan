@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sumi ke liye Surprise</title>
+    <title>mere unromantic jaan k liye</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap');
 
@@ -115,7 +115,7 @@
         }
 
         /* Screen 2: Flower */
-        #flowerScreen {
+        #romanticScreen {
             position: absolute;
             width: 100%;
             height: 100%;
@@ -250,8 +250,8 @@
 
     <div id="flowerScreen">
         <div class="flower-container" onclick="triggerBoom()">
-            <div id="neonHibiscus">🌺</div>
-            <div class="tap-text">Tap Flower 🌺</div>
+            <div id="neonHibiscus">🎁</div>
+            <div class="tap-text">Tap giftbox 🎁</div>
         </div>
     </div>
 
@@ -268,7 +268,7 @@
         let currentScreen = 1;
 
         // Flowers Emojis
-        const flowerTypes = ['🌻', '🌹']; 
+        const flowerTypes = ['🥰', '😘']; 
 
         class Particle {
             constructor(x, y, type, color = '#fff', speed = 0, size = 15) {
@@ -357,7 +357,7 @@
 
         function checkPassword() {
             const pass = document.getElementById('passwordField').value.toLowerCase().trim();
-            if (pass === 'i love you') {
+            if (pass === 'i kiss you miss unromantic jiii') {
                 transitionToFlower();
             } else {
                 const input = document.getElementById('passwordField');
